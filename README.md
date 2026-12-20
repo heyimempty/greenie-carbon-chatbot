@@ -2,7 +2,7 @@
 
 Carbon-footprint assistant built on an OpenAI language model (academic group project). Greenie is a chatbot that answers questions about a carbon-footprint platform for citizens, field operators and logistics staff, for example how to carry out a device maintenance task or how to join a campaign.
 
-The backend uses LlamaIndex to answer questions from a document index stored in the repository, with an OpenAI model (`gpt-3.5-turbo`) generating the answers. The model is used through the OpenAI API; this repository contains no fine-tuning code.
+The backend uses LlamaIndex to answer questions from a document index that you build locally from your own documents, with an OpenAI model (`gpt-3.5-turbo`) generating the answers. The model is used through the OpenAI API; this repository contains no fine-tuning code.
 
 ## Features
 
@@ -24,7 +24,8 @@ The backend uses LlamaIndex to answer questions from a document index stored in 
 │  ├─ app/
 │  │  ├─ main.py          # FastAPI routes
 │  │  └─ greenie.py       # index build/load and question answering
-│  ├─ storage/            # LlamaIndex index, built locally from your own documents (not tracked)
+│  ├─ data/               # your source documents (not tracked)
+│  ├─ storage/            # LlamaIndex index built from data/ (not tracked)
 │  └─ requirements.txt
 ├─ frontend/
 │  ├─ src/chatbot/        # chatbot config, message parser, action provider
@@ -45,8 +46,12 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 export OPENAI_API_KEY=...          # Windows PowerShell: $env:OPENAI_API_KEY = "..."
+# once: put your documents in backend/data/, then build the index into backend/storage/
+python -c "from app.greenie import build__index; build__index()"
 uvicorn app.main:app --port 8000
 ```
+
+The repository ships no documents and no index: `GET /ask/{question}` only works after the index has been built.
 
 The pinned dependencies are old (2023 releases), so use a Python 3.11 environment.
 
